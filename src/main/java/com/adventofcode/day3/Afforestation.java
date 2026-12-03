@@ -5,10 +5,23 @@ import com.adventofcode.common.StringMatrix;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.function.BiFunction;
 
 class Afforestation {
     long countSquares(StringMatrix map) {
-        return map.streamIndices().map(i -> findAllSquares(map, i)).flatMap(List::stream).count();
+        return countSquares(map, this::findAllSquares);
+    }
+
+    long countRotatedSquares(StringMatrix map) {
+        return countSquares(map, this::findAllRotatedSquares);
+    }
+
+    private long countSquares(StringMatrix map, BiFunction<StringMatrix, Pair<Integer>, List<Square>> squaresProvider) {
+        return map.streamIndices()
+                .filter(i -> "#".equals(map.at(i)))
+                .map(i -> squaresProvider.apply(map, i))
+                .flatMap(List::stream)
+                .count();
     }
 
     private List<Square> findAllSquares(StringMatrix map, Pair<Integer> topLeft) {
@@ -22,10 +35,6 @@ class Afforestation {
             }
         }
         return squares;
-    }
-
-    long countRotatedSquares(StringMatrix map) {
-        return map.streamIndices().map(i -> findAllRotatedSquares(map, i)).flatMap(List::stream).count();
     }
 
     private List<Square> findAllRotatedSquares(StringMatrix map, Pair<Integer> topLeft) {
