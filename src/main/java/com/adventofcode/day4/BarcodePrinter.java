@@ -19,8 +19,6 @@ class BarcodePrinter {
 
         return sum;
     }
-    
-    
 
     private long findShortestRepeating(String barcode, List<String> allowed) {
         List<String> variants = generateAllVariants(barcode, "", barcode.charAt(0), allowed);
@@ -28,17 +26,17 @@ class BarcodePrinter {
         for (int i = 0; i < barcode.length(); i++) {
             List<String> newVariants = new ArrayList<>();
 
-            for(String variant : variants) {
+            for (String variant : variants) {
                 String repeated = getRepeated(barcode, variant);
                 if (matches(repeated, barcode)) {
-                    return i+1;
+                    return i + 1;
                 }
-                
-                newVariants.addAll(generateAllVariants(barcode, variant, barcode.charAt(i+1), allowed));
+
+                newVariants.addAll(generateAllVariants(barcode, variant, barcode.charAt(i + 1), allowed));
             }
             variants = newVariants;
         }
-        
+
         return barcode.length();
     }
 
@@ -53,32 +51,55 @@ class BarcodePrinter {
         List<String> result = new ArrayList<>();
         for (String a : allowed) {
             String candidate = prefix + a;
-            if(validate(barcode, candidate)) {
+            if (validate(barcode, candidate)) {
                 result.add(candidate);
             }
         }
         return result;
     }
-    
+
     private boolean validate(String barcode, String candidate) {
-        while(candidate.length() < barcode.length()) {
+        while (candidate.length() < barcode.length()) {
             candidate += "?";
-            if(matches(getRepeated(barcode, candidate), barcode)) {
+            if (matches(getRepeated(barcode, candidate), barcode)) {
                 return true;
             }
         }
         return false;
     }
-
-    private boolean matches(String a, String b) {
-        if (a.length() != b.length()) {
-            throw new IllegalArgumentException("Cannot compare strings with different length!");
+    
+    long sumShortestInstructionsWithoutSubstitution(List<String> barcodes) {
+        long sum = 0L;
+        for (String barcode : barcodes) {
+            List<String> allowed = getNonQuestionMarks(barcode);
+            if (allowed.size() <= 1) {
+                sum += 1;
+            } else {
+                sum += findShortestRepeating(barcode);
+            }
         }
-        for (int i = 0; i < a.length(); i++) {
-            char charA = a.charAt(i);
-            char charB = b.charAt(i);
-            if (charA != charB && charA != '?' && charB != '?') {
-                return false;
+        return sum;
+    }
+
+    private long findShortestRepeating(String barcode) {
+        for (int i = 1; i <= barcode.length(); i++) {
+            String candidate = barcode.substring(0, i);
+            if (getNonQuestionMarks(candidate).size() > 1 && matches(candidate, barcode)) {
+                return i;
+            }
+        }
+        return barcode.length();
+    }
+
+    private boolean matches(String candidate, String barcode) {
+        for (int i = 0; i < candidate.length(); i++) {
+            if (candidate.charAt(i) != '?') {
+                for (int j = 0; (candidate.length() * j + i) < barcode.length(); j++) {
+                    char c = barcode.charAt(candidate.length() * j + i);
+                    if (candidate.charAt(i) != c && c != '?') {
+                        return false;
+                    }
+                }
             }
         }
         return true;

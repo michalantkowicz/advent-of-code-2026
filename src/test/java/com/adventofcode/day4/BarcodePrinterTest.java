@@ -33,7 +33,7 @@ class BarcodePrinterTest {
         List<String> joinedInput = List.of(String.join("", input));
 
         // when
-        long result = solution.sumShortestInstructions(joinedInput);
+        long result = solution.sumShortestInstructionsWithoutSubstitution(joinedInput);
 
         // then
         assertThat(result).isEqualTo(expected);
@@ -55,7 +55,7 @@ class BarcodePrinterTest {
     private static Stream<Arguments> provideSecondInput() {
         return Stream.of(
                 Arguments.of("0a.in", getLines("/day4/0a.in"), 16L),
-                Arguments.of("1.in", getLines("/day4/1.in"), -1L)
+                Arguments.of("1.in", getLines("/day4/1.in"), 1746L)
         );
     }
 }
