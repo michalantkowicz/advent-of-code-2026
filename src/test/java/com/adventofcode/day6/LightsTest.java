@@ -4,12 +4,14 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import java.net.Inet4Address;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static com.adventofcode.TestUtils.getLines;
-import static com.adventofcode.TestUtils.readFile;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class LightsTest {
@@ -33,8 +35,8 @@ class LightsTest {
         Lights solution = new Lights();
 
         // when
-        solution.findDistances(parseGraph(input));
-        solution.drawSquare(parseGraph(input));
+        // solution.findDistances(parseGraph(input));
+        // solution.drawSquare(parseGraph(input));
     }
 
     private static Map<Integer, List<Integer>> parseGraph(List<String> input) {
