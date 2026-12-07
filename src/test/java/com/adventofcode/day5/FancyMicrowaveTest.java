@@ -20,7 +20,7 @@ class FancyMicrowaveTest {
         List<Button> buttons = parseButtons(input);
 
         // when
-        long result = solution.mulAllResults(buttons, 3);
+        long result = solution.mulResults(buttons, 3);
 
         // then
         assertThat(result).isEqualTo(expected);
@@ -34,8 +34,7 @@ class FancyMicrowaveTest {
         List<Button> buttons = parseButtons(input);
 
         // when
-        long result = solution.mulAllResults(buttons, 10);
-
+        long result = solution.mulAllResults(buttons);
 
         // then
         assertThat(result).isEqualTo(expected);
@@ -89,7 +88,7 @@ class FancyMicrowaveTest {
     private static Stream<Arguments> provideSecondInput() {
         return Stream.of(
                 Arguments.of("0.in", readFile("/day5/0.in"), 35332647L),
-                Arguments.of("1.in", readFile("/day5/1.in"), -1L)
+                Arguments.of("1.in", readFile("/day5/1.in"), 37891524L)
         );
     }
 }
