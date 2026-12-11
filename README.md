@@ -14,5 +14,5 @@ mvn -B test --file pom.xml
 # Generate placeholders for a day
 
 ```shell
-mvn antrun:run@generate-class -DdayNumber=9 -DclassName=MainBoard
+mvn antrun:run@generate-class -DdayNumber=11 -DclassName=LogisticSoftware
 ```
