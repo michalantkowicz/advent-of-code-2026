@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class StringMatrix implements Matrix<String> {
-    private final List<String> lines = new ArrayList<>();
+    public final List<String> lines = new ArrayList<>();
     
     public StringMatrix(String string) {
         string.lines().forEach(line -> {

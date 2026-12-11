@@ -1,5 +1,6 @@
 package com.adventofcode.common;
 
+import java.util.List;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -23,7 +24,11 @@ public interface Matrix<T> {
     }
 
     default Stream<Pair<Integer>> streamAdjacentIndices(Pair<Integer> position) {
-        return Stream.of(Direction.values())
+        return streamAdjacentIndices(position, List.of(Direction.values()));
+    }
+    
+    default Stream<Pair<Integer>> streamAdjacentIndices(Pair<Integer> position, List<Direction> directions) {
+        return directions.stream()
                 .map(d -> d.moveFrom(position))
                 .filter(p -> p.a() >= 0 && p.a() < width() && p.b() >= 0 && p.b() < height());
     }
