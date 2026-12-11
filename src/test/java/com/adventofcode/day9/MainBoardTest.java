@@ -37,6 +37,19 @@ class MainBoardTest {
         assertThat(result).isEqualTo(expected);
     }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("provideSecondInput")
+    void secondTestCase2(String description, String input, long expected) {
+        // given
+        MainBoard solution = new MainBoard();
+
+        // when
+        long result = solution.calculatePrintTimeOfFullyFixed(new StringMatrix(input));
+
+        // then
+        assertThat(result).isEqualTo(expected);
+    }
+
     private static Stream<Arguments> provideFirstInput() {
         return Stream.of(
                 Arguments.of("0a.in", readFile("/day9/0a.in"), 290521L),
