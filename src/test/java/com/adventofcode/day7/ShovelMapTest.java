@@ -1,6 +1,7 @@
 package com.adventofcode.day7;
 
 import com.adventofcode.common.Pair;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -27,6 +28,7 @@ class ShovelMapTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("provideSecondInput")
+    @Disabled("Cannot assert - solution is z3 program to be pasted into script")
     void secondTestCase(String description, List<String> input, String expected) {
         // given
         ShovelMap solution = new ShovelMap();
