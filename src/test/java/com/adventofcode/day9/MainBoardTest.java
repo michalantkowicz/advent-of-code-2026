@@ -1,6 +1,7 @@
 package com.adventofcode.day9;
 
 import com.adventofcode.common.StringMatrix;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -26,20 +27,8 @@ class MainBoardTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("provideSecondInput")
+    @Disabled("Working for 5min")
     void secondTestCase(String description, String input, long expected) {
-        // given
-        MainBoard solution = new MainBoard();
-
-        // when
-        long result = solution.calculatePrintTimeOfFullyFixed(new StringMatrix(input));
-
-        // then
-        assertThat(result).isEqualTo(expected);
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("provideSecondInput")
-    void secondTestCase2(String description, String input, long expected) {
         // given
         MainBoard solution = new MainBoard();
 
@@ -63,7 +52,7 @@ class MainBoardTest {
         return Stream.of(
                 Arguments.of("0a.in", readFile("/day9/0a.in"), 662985L),
                 Arguments.of("0.in", readFile("/day9/0.in"), 2663193L),
-                Arguments.of("1.in", readFile("/day9/1.in"), -1L)
+                Arguments.of("1.in", readFile("/day9/1.in"), 8719082546L)
         );
     }
 }

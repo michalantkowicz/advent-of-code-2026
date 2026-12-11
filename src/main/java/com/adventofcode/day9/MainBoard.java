@@ -12,7 +12,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import static com.adventofcode.common.Direction.*;
 
@@ -57,15 +56,14 @@ class MainBoard {
     }
 
     long calculatePrintTimeOfFullyFixed(StringMatrix board) {
-        List<Cycle> cycles = findCycles(board);
-        return calculatePrintTimeOfFullyFixed(board, cycles);
+        return calculatePrintTimeOfFullyFixedInternal(board);
     }
 
-    private Long calculatePrintTimeOfFullyFixed(StringMatrix board, List<Cycle> cycles) {
+    private Long calculatePrintTimeOfFullyFixedInternal(StringMatrix board) {
         board = fix(board);
 
-        cycles = findCycles(board);
-        
+        List<Cycle> cycles = findCycles(board);
+        if (invalid(board)) return null;
         if (containsSmallLoop(board, cycles)) {
             return null;
         }
@@ -73,41 +71,36 @@ class MainBoard {
         if (isFullyFixed(board)) {
             return getCost(board);
         } else {
-            Cycle longest = cycles.stream().max(Comparator.comparingInt((Cycle c) -> c.nodes().size())).get();
-            Pair<Integer> firstNeighbour = getDamagedNeighbour(board, longest.nodes.getFirst());
-            Pair<Integer> lastNeighbour = getDamagedNeighbour(board, longest.nodes.getLast());
-            if(firstNeighbour == null || lastNeighbour == null) return null;
+            Set<String> allowedTiles = new HashSet<>();
+            Pair<Integer> nextGuess = null;
 
-            Set<String> firstNeighbourAllowed = getAllowedTiles(board, firstNeighbour);
-            Set<String> lastNeighbourAllowed = getAllowedTiles(board, lastNeighbour);
+            for (Pair<Integer> candidate : board.streamIndices().toList()) {
+                if (!".".equals(board.at(candidate))) continue;
+                Set<String> nextAllowedTiles = getAllowedTiles(board, candidate);
 
-            if (firstNeighbourAllowed.size() < lastNeighbourAllowed.size()) {
-                for (String s : firstNeighbourAllowed) {
-                    StringMatrix nextBoard = new StringMatrix(board);
-                    nextBoard.set(firstNeighbour.a(), firstNeighbour.b(), s);
-                    List<Cycle> nextCycles = new LinkedList<>(cycles);
-                    Cycle cycle = nextCycles.stream().filter(c -> c.nodes.getFirst().equals(longest.nodes.getFirst()) && c.nodes.getLast().equals(longest.nodes.getLast())).findFirst().get();
-                    cycle.nodes.addFirst(firstNeighbour);
-                    Long printTime = calculatePrintTimeOfFullyFixed(nextBoard, nextCycles);
-                    if (printTime != null) {
-                        return printTime;
-                    }
+                if (nextGuess == null || allowedTiles.size() > nextAllowedTiles.size()) {
+                    nextGuess = candidate;
+                    allowedTiles = nextAllowedTiles;
                 }
-            } else {
-                for (String s : lastNeighbourAllowed) {
-                    StringMatrix nextBoard = new StringMatrix(board);
-                    nextBoard.set(lastNeighbour.a(), lastNeighbour.b(), s);
-                    List<Cycle> nextCycles = new LinkedList<>(cycles);
-                    Cycle cycle = nextCycles.stream().filter(c -> c.nodes.getFirst().equals(longest.nodes.getFirst()) && c.nodes.getLast().equals(longest.nodes.getLast())).findFirst().get();
-                    cycle.nodes.addLast(lastNeighbour);
-                    Long printTime = calculatePrintTimeOfFullyFixed(nextBoard, nextCycles);
-                    if (printTime != null) {
-                        return printTime;
-                    }
+            }
+
+            if (nextGuess == null) return null;
+
+            for (String s : allowedTiles) {
+                StringMatrix nextBoard = new StringMatrix(board);
+                nextBoard.set(nextGuess.a(), nextGuess.b(), s);
+                Long printTime = calculatePrintTimeOfFullyFixedInternal(nextBoard);
+                if (printTime != null) {
+                    return printTime;
                 }
             }
         }
         return null;
+    }
+
+    boolean invalid(StringMatrix board) {
+        return board.streamIndices().filter(i -> !".".equals(board.at(i)) && !"#".equals(board.at(i)))
+                .anyMatch(i -> !getAllowedTiles(board, i).contains(board.at(i)));
     }
 
     boolean containsSmallLoop(StringMatrix board, List<Cycle> cycles) {
@@ -121,107 +114,6 @@ class MainBoard {
             }
         }
         return false;
-    }
-
-    void updateCycles(StringMatrix board, List<Cycle> cycles) {
-        Set<Pair<Integer>> seen = cycles.stream().map(Cycle::nodes).flatMap(List::stream).collect(Collectors.toSet());
-
-        Set<Pair<Integer>> nodes = board.streamIndices()
-                .filter(i -> !List.of(".", "#").contains(board.at(i)))
-                .filter(i -> !seen.contains(i))
-                .collect(Collectors.toSet());
-
-        while (true) {
-            Set<Pair<Integer>> newNodes = new HashSet<>(nodes);
-            for (Cycle cycle : cycles) {
-                Pair<Integer> firstNeighbour = getDamagedNeighbour(board, cycle.nodes.getFirst());
-                Pair<Integer> lastNeighbour = getDamagedNeighbour(board, cycle.nodes.getLast());
-                
-                if (newNodes.contains(firstNeighbour)) {
-                    cycle.nodes.addFirst(firstNeighbour);
-                    newNodes.remove(firstNeighbour);
-                } else if (newNodes.contains(lastNeighbour)) {
-                    cycle.nodes.addLast(lastNeighbour);
-                    newNodes.remove(lastNeighbour);
-                }
-            }
-            if (newNodes.size() < nodes.size()) {
-                nodes = newNodes;
-            } else {
-                for(Pair<Integer> n : newNodes) {
-                    cycles.add(new Cycle(new LinkedList<>(List.of(n))));
-                }
-                break;
-            }
-        }
-
-        while (true) {
-            List<Cycle> mergedCycles = new ArrayList<>();
-            Set<Integer> merged = new HashSet<>();
-
-            for (int i = 0; i < cycles.size(); i++) {
-                if (merged.contains(i)) continue;
-                for (int j = i + 1; j < cycles.size(); j++) {
-                    if (merged.contains(j)) continue;
-                    if (areConnected(board, cycles.get(i).nodes, cycles.get(j).nodes)) {
-                        mergedCycles.add(new Cycle(merge(cycles.get(i).nodes, cycles.get(j).nodes)));
-                        merged.addAll(List.of(i, j));
-                        break;
-                    } else if (areConnected(board, cycles.get(i).nodes, cycles.get(j).nodes.reversed())) {
-                        mergedCycles.add(new Cycle(merge(cycles.get(i).nodes, cycles.get(j).nodes.reversed())));
-                        merged.addAll(List.of(i, j));
-                        break;
-                    } else if (areConnected(board, cycles.get(i).nodes.reversed(), cycles.get(j).nodes)) {
-                        mergedCycles.add(new Cycle(merge(cycles.get(i).nodes.reversed(), cycles.get(j).nodes)));
-                        merged.addAll(List.of(i, j));
-                        break;
-                    } else if (areConnected(board, cycles.get(i).nodes.reversed(), cycles.get(j).nodes.reversed())) {
-                        mergedCycles.add(new Cycle(merge(cycles.get(i).nodes.reversed(), cycles.get(j).nodes.reversed())));
-                        merged.addAll(List.of(i, j));
-                        break;
-                    }
-                }
-                if (!merged.contains(i)) mergedCycles.add(cycles.get(i));
-            }
-
-            if (mergedCycles.size() < cycles.size()) {
-                cycles = mergedCycles;
-            } else {
-                break;
-            }
-        }
-    }
-
-    boolean areConnected(StringMatrix board, List<Pair<Integer>> first, List<Pair<Integer>> second) {
-        List<Direction> allowedDirections = allowedDirections(board, first.getLast());
-        return allowedDirections.stream().anyMatch(d -> d.moveFrom(first.getLast()).equals(second.getFirst()));
-    }
-
-    private static void addAsFirstOrLast(Pair<Integer> i, Set<Pair<Integer>> neighbours, List<Cycle> neighbourCycles) {
-        if (neighbours.contains(neighbourCycles.getFirst().nodes.getFirst())) {
-            neighbourCycles.getFirst().nodes.addFirst(i);
-        } else if (neighbours.contains(neighbourCycles.getFirst().nodes.getLast())) {
-            neighbourCycles.getFirst().nodes.addLast(i);
-        } else {
-            throw new IllegalStateException();
-        }
-    }
-
-    LinkedList<Pair<Integer>> merge(List<Pair<Integer>> first, List<Pair<Integer>> second) {
-        LinkedList<Pair<Integer>> merged = new LinkedList<>(first);
-        for (Pair<Integer> p : second) {
-            first.addLast(p);
-        }
-        return merged;
-    }
-
-    Pair<Integer> getDamagedNeighbour(StringMatrix board, Pair<Integer> i) {
-        List<Direction> allowedDirections = allowedDirections(board, i);
-            return allowedDirections.stream()
-                    .map(d -> d.moveFrom(i))
-                    .filter(p -> ".".equals(board.at(p)))
-                    .findFirst()
-                    .orElse(null);
     }
 
     private StringMatrix fix(StringMatrix board) {
@@ -289,6 +181,26 @@ class MainBoard {
                 result.add(tiles.get(new Pair<>(directions.get(i), directions.get(j))));
             }
         }
+        if (tile.a() == 0) {
+            result.remove("-");
+            result.remove("7");
+            result.remove("J");
+        }
+        if (tile.a() == board.width() - 1) {
+            result.remove("-");
+            result.remove("L");
+            result.remove("F");
+        }
+        if (tile.b() == 0) {
+            result.remove("|");
+            result.remove("L");
+            result.remove("J");
+        }
+        if (tile.b() == board.height() - 1) {
+            result.remove("|");
+            result.remove("F");
+            result.remove("7");
+        }
         return result;
     }
 
@@ -338,20 +250,17 @@ class MainBoard {
                 .findFirst().orElse(null);
     }
 
-    private boolean hasOneDamagedNeighbour(StringMatrix board, Pair<Integer> i) {
-        List<Direction> allowedDirections = allowedDirections(board, i);
-        return allowedDirections.stream()
-                .map(d -> board.at(d.moveFrom(i))).filter("."::equals)
-                .count() == 1;
-    }
-
     private List<Direction> allowedDirections(StringMatrix board, Pair<Integer> i) {
-        Pair<Direction> directions = tiles.entrySet().stream()
-                .filter(e -> e.getValue().equals(board.at(i)))
-                .findFirst()
-                .get()
-                .getKey();
-        return List.of(directions.a(), directions.b());
+        try {
+            Pair<Direction> directions = tiles.entrySet().stream()
+                    .filter(e -> e.getValue().equals(board.at(i)))
+                    .findFirst()
+                    .get()
+                    .getKey();
+            return List.of(directions.a(), directions.b());
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     record Cycle(LinkedList<Pair<Integer>> nodes) {
