@@ -69,6 +69,10 @@ public enum Direction {
     public Pair<Integer> moveFrom(Pair<Integer> position) {
         return new Pair<>(position.a() + this.getVector().a(), position.b() + this.getVector().b());
     }
+
+    public Pair<Long> moveFromLong(Pair<Long> position) {
+        return new Pair<>(position.a() + this.getVector().a(), position.b() + this.getVector().b());
+    }
     
     public static Direction detect(Pair<Integer> from, Pair<Integer> to) {
         if(from.a().equals(to.a())) {

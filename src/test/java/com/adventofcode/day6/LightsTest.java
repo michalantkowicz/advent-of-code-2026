@@ -1,5 +1,6 @@
 package com.adventofcode.day6;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -30,13 +31,14 @@ class LightsTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("provideSecondInput")
-    void secondTestCase(String description, List<String> input, long expected) {
+    @Disabled("Cannot assert - implementation draws graph and distances to figure out solution manually")
+    void secondTestCase(String description, List<String> input) {
         // given
         Lights solution = new Lights();
 
         // when
-        // solution.findDistances(parseGraph(input));
-        // solution.drawSquare(parseGraph(input));
+        solution.findDistances(parseGraph(input));
+        solution.drawSquare(parseGraph(input));
     }
 
     private static Map<Integer, List<Integer>> parseGraph(List<String> input) {
@@ -68,8 +70,8 @@ class LightsTest {
 
     private static Stream<Arguments> provideSecondInput() {
         return Stream.of(
-                Arguments.of("0.in", getLines("/day6/0.in"), -1L),
-                Arguments.of("1.in", getLines("/day6/1.in"), -1L)
+                Arguments.of("0.in", getLines("/day6/0.in")),
+                Arguments.of("1.in", getLines("/day6/1.in"))
         );
     }
 }
